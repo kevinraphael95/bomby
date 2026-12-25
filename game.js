@@ -193,7 +193,6 @@ function draw(s){
     img(HEROS[p.hero],x,y-3+Math.sin(now*8+p.id)*1.5,46);
     label(p.name,x,y<50?y+27:y-28,13);
   }
-  if(!s.play&&!s.text){label('SALLE '+code,260,T*H-62,30);label('Va sur 👕 pour changer de perso',260,T*H-24,15)}
   if(s.text){box(20,185,480,70,'#5b3fa0',16);label(s.text,260,222,26)}
 }
 
@@ -221,7 +220,7 @@ document.querySelectorAll('#pad button').forEach(b=>{
 $('create').onclick=()=>{$('create').disabled=true;create()};
 $('join').onclick=join;
 $('start').onclick=()=>{$('start').hidden=true;$('start').blur();newMap(true);lobby()};
-$('copy').onclick=()=>{const link=location.origin+location.pathname+'?salle='+code;navigator.clipboard.writeText(link).then(()=>msg('Lien copié. Code : '+code),()=>msg(link))};
+$('copy').onclick=()=>navigator.clipboard.writeText(code).then(()=>msg('Code copié : '+code),()=>msg('Code : '+code));
 $('code').value=new URLSearchParams(location.search).get('salle')||'';
 
 /* ---------- MENU ---------- */
