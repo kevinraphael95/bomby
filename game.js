@@ -228,6 +228,7 @@ $('code').value=new URLSearchParams(location.search).get('salle')||'';
 $('heros').replaceChildren(...HEROS.map((h,i)=>{
   const b=document.createElement('button'),av=new Image();
   b.className='hero';b.title=NOMS[i];av.src='assets/'+h+'.svg';av.alt=NOMS[i];
+  b.append(av);
   b.onclick=()=>{
     $('vestiaire').hidden=true;b.blur();hero=i;save('hero',i);
     if(host)skin(players[0],i);else if(hostConn&&hostConn.open)hostConn.send({t:'skin',hero:i});
