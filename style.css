@@ -24,6 +24,7 @@ button:disabled{opacity:.6}
 .hero[aria-pressed=true]{background:var(--or);transform:translateY(-.1875rem) scale(1.06)}
 .hero:disabled{opacity:.3;filter:grayscale(1);cursor:not-allowed}
 #msg{font-weight:700;text-shadow:0 .125rem var(--encre)}
+#msg:empty{display:none}
 #scene{position:relative;width:100%;display:flex;justify-content:center}
 #vestiaire{position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(92%,22rem)}
 canvas{width:100%;max-width:calc((100vh - 11rem)*1.18);max-width:calc((100dvh - 11rem)*1.18);border:.3125rem solid var(--encre);border-radius:.8rem;box-shadow:0 .5rem 0 var(--encre);touch-action:none}
