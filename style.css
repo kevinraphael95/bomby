@@ -18,7 +18,7 @@ button:disabled{opacity:.6}
 #code{flex:1;text-transform:uppercase;letter-spacing:.2em}
 #heros{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
 .hero{background:#eee9fb;padding:.2rem}
-.hero img{width:100%;display:block}
+.hero img{width:3.5rem;height:3.5rem;max-width:100%;display:block;margin:auto}
 .hero[aria-pressed=true]{background:var(--or);transform:translateY(-3px) scale(1.06)}
 #code-salle{font:400 2rem Titre,system-ui;letter-spacing:.2em;background:var(--encre);padding:.3rem .8rem;border-radius:.7rem}
 ul{list-style:none;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
