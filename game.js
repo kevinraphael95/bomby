@@ -6,12 +6,14 @@ const NOMS=['Renard','Grenouille','Panda','Pieuvre','Chat','Chien','Koala','Tigr
 const load=k=>{try{return localStorage.getItem('boum_'+k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem('boum_'+k,v)}catch{}};
 let hero=Number(load('hero'))||0;if(!HEROS[hero])hero=0;
+const libre=pref=>HEROS[pref]&&!players.some(q=>q.hero===pref)?pref:HEROS.findIndex((_,i)=>!players.some(q=>q.hero===i));
+let liste=[], vu=0;
 const msg=t=>$('msg').textContent=t;
 const name=()=>$('pseudo').value.trim().slice(0,12)||'Anonyme';
 
 function enter(){
   save('pseudo',$('pseudo').value);document.body.classList.add('salon');$('code-salle').textContent=code;
-  $('menu').hidden=true;$('room').hidden=false;$('game').hidden=false;$('pad').hidden=false;
+  $('menu').hidden=true;$('room').hidden=false;$('game').hidden=false;$('heros').hidden=false;$('pad').hidden=false;
   document.activeElement.blur();
 }
 
@@ -27,15 +29,20 @@ function create(){
       if(!p&&d.t==='hello'){
         const id=[1,2,3].find(i=>!players.some(q=>q.id===i));
         if(id===undefined){c.send({t:'bye',why:'Salle pleine.'});return}
-        p=newPlayer(id,String(d.name).slice(0,12),c,HEROS[d.hero]?d.hero:0);players.push(p);c.send({t:'welcome',id});lobby();
+        p=newPlayer(id,String(d.name).slice(0,12),c,libre(d.hero));players.push(p);c.send({t:'welcome',id});lobby();
+      }else if(p&&d.t==='skin'){skin(p,d.hero);
       }else if(p&&d.t==='input'){
         if(DIRS[d.dir])p.dir=d.dir;
         if(d.bomb)p.wantBomb=true;
       }
     });
-    c.on('close',()=>{if(p){players=players.filter(q=>q!==p);lobby()}});
+    c.on('close',()=>{if(p){if(players.includes(p))msg(p.name+' a quitté la partie.');players=players.filter(q=>q!==p);lobby()}});
   });
   peer.on('error',e=>msg('Erreur réseau : '+e.type+'. Recharge la page.'));
+}
+function skin(p,i){
+  if(S.play||!HEROS[i]||players.some(q=>q.hero===i))return;
+  p.hero=i;lobby();
 }
 function newPlayer(id,n,conn,hero){return{id,hero,name:n,conn,wins:0,alive:false,x:0,y:0,tx:0,ty:0,dir:0,max:1,range:1}}
 const send=d=>players.forEach(p=>p.conn&&p.conn.open&&p.conn.send(d));
@@ -112,16 +119,33 @@ function join(){
     hostConn.on('data',d=>{
       if(d.t==='welcome'){myId=d.id;enter();msg('Salle '+code+' : attends le lancement.')}
       if(d.t==='lobby')showPlayers(d.list);
-      if(d.t==='state')draw(d.state);
-      if(d.t==='bye'){msg(d.why);hostConn.off('close');hostConn.close();$('menu').hidden=false;document.body.classList.remove('salon');for(const i of ['room','game','pad'])$(i).hidden=true;$('players').replaceChildren()}
+      if(d.t==='state'){vu=Date.now();draw(d.state)}
+      if(d.t==='bye')fin(d.why);
     });
-    hostConn.on('close',()=>msg('L’hôte a quitté. Recharge la page.'));
+    hostConn.on('close',()=>fin('Le maître de jeu a quitté la partie.'));
   });
   peer.on('error',e=>msg(e.type==='peer-unavailable'?'Aucune salle avec ce code.':'Erreur réseau : '+e.type));
 }
 
+let fini=false;
+function fin(texte){
+  if(fini)return;fini=true;
+  $('fin-texte').textContent=texte;$('fin').hidden=false;
+  for(const i of ['menu','room','heros','players','game','pad','msg'])$(i).hidden=true;
+  peer.destroy();
+}
+setInterval(()=>{if(!host&&vu&&Date.now()-vu>6000)fin('Le maître de jeu a quitté la partie.')},1000);
+addEventListener('pagehide',()=>{if(host)send({t:'bye',why:'Le maître de jeu a quitté la partie.'})});
+$('retour').onclick=()=>location.href=location.pathname;
+
 /* ---------- AFFICHAGE ---------- */
 function showPlayers(list){
+  liste=list;
+  [...$('heros').children].forEach((b,i)=>{
+    const q=list.find(p=>p.hero===i);
+    b.setAttribute('aria-pressed',!!q&&q.id===myId);
+    b.disabled=!!q&&q.id!==myId;
+  });
   $('players').replaceChildren(...list.map(p=>{
     const li=document.createElement('li');
     li.style.borderColor=COLORS[p.id];
@@ -141,6 +165,8 @@ const img=(n,x,y,s)=>{if(IMG[n].naturalWidth)g.drawImage(IMG[n],x-s/2,y-s/2,s,s)
 function box(x,y,w,h,fill,r=6){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();g.lineWidth=2.5;g.strokeStyle='#1b1230';g.stroke()}
 function label(t,x,y,size){g.font=size+'px Titre,system-ui';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#1b1230';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y)}
 function draw(s){
+  if(fini)return;
+  $('heros').hidden=s.play;
   const now=Date.now()/1000;
   g.textAlign='center';g.textBaseline='middle';
   s.grid.forEach((c,i)=>{
@@ -193,8 +219,10 @@ $('code').value=new URLSearchParams(location.search).get('salle')||'';
 $('heros').replaceChildren(...HEROS.map((h,i)=>{
   const b=document.createElement('button'),av=new Image();
   b.className='hero';b.title=NOMS[i];av.src='assets/'+h+'.svg';av.alt=NOMS[i];
-  b.setAttribute('aria-pressed',i===hero);b.append(av);
-  b.onclick=()=>{hero=i;save('hero',i);[...$('heros').children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i))};
+  b.onclick=()=>{
+    hero=i;save('hero',i);
+    if(host)skin(players[0],i);else if(hostConn&&hostConn.open)hostConn.send({t:'skin',hero:i});
+  };
   return b;
 }));
 $('pseudo').value=load('pseudo')||'';

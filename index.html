@@ -12,16 +12,15 @@
   <section id="menu" class="panneau">
     <label for="pseudo">Ton pseudo</label>
     <input id="pseudo" maxlength="12" autocomplete="off">
-    <p>Choisis ton perso</p>
-    <div id="heros"></div>
     <button id="create" class="gros">Créer une salle</button>
     <p>ou rejoins un pote</p>
     <div class="ligne"><input id="code" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Code de la salle"><button id="join">Rejoindre</button></div>
   </section>
   <p id="msg" aria-live="polite"></p>
-  <div id="room" class="ligne" hidden><strong id="code-salle"></strong><button id="copy">Copier l’invitation</button></div>
+  <div id="room" class="ligne" hidden><strong id="code-salle" title="Code de la salle"></strong><button id="copy">Inviter</button><button id="start" hidden>Lancer</button></div>
   <ul id="players"></ul>
-  <button id="start" class="gros" hidden>Lancer la manche</button>
+  <div id="heros" aria-label="Choisis ton perso" hidden></div>
+  <section id="fin" class="panneau" hidden><p id="fin-texte"></p><button id="retour">Retour au menu</button></section>
   <canvas id="game" width="1040" height="880" hidden></canvas>
   <div id="pad" hidden><button data-d="3">◀</button><button data-d="1">▲</button><button data-d="2">▼</button><button data-d="4">▶</button><button data-d="b">💣</button></div>
   <footer>Flèches ou ZQSD pour bouger, Espace pour la bombe.<br>Illustrations : <a href="https://openmoji.org">OpenMoji</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></footer>

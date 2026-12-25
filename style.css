@@ -32,3 +32,14 @@ canvas{width:100%;max-width:min(640px,88vh);border:5px solid var(--encre);border
 @media (pointer:coarse){#pad{display:flex}}
 footer{font-size:.75rem;opacity:.85}
 footer a{color:#fff}
+
+.salon{padding:.5rem}
+.salon main{gap:.5rem}
+.salon h1,.salon footer{display:none}
+.salon #code-salle{font-size:1.3rem}
+.salon #room button{padding:.3rem .8rem;font-size:1rem}
+.salon li{padding:0 .5rem;border-width:2px;border-bottom-width:5px;font-size:.85rem}
+.salon li img{width:1.8rem}
+.salon #heros{grid-template-columns:repeat(8,1fr);width:100%}
+.salon canvas{max-width:min(640px,calc((100vh - 13rem)*1.18))}
+.hero:disabled{opacity:.3;filter:grayscale(1);cursor:not-allowed}
