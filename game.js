@@ -13,7 +13,7 @@ const name=()=>$('pseudo').value.trim().slice(0,12)||'Anonyme';
 
 function enter(){
   save('pseudo',$('pseudo').value);document.body.classList.add('salon');$('code-salle').textContent=code;
-  $('menu').hidden=true;$('room').hidden=false;$('game').hidden=false;$('heros').hidden=false;$('pad').hidden=false;
+  $('menu').hidden=true;$('room').hidden=false;$('game').hidden=false;$('pad').hidden=false;
   document.activeElement.blur();
 }
 
@@ -29,7 +29,7 @@ function create(){
       if(!p&&d.t==='hello'){
         const id=[1,2,3].find(i=>!players.some(q=>q.id===i));
         if(id===undefined){c.send({t:'bye',why:'Salle pleine.'});return}
-        p=newPlayer(id,String(d.name).slice(0,12),c,libre(d.hero));players.push(p);c.send({t:'welcome',id});lobby();
+        p=newPlayer(id,String(d.name).slice(0,12),c,libre(d.hero));players.push(p);if(!S.play){const [x,y]=SPAWN[id];Object.assign(p,{x,y,tx:x,ty:y,alive:true})}c.send({t:'welcome',id});lobby();
       }else if(p&&d.t==='skin'){skin(p,d.hero);
       }else if(p&&d.t==='input'){
         if(DIRS[d.dir])p.dir=d.dir;
@@ -55,10 +55,11 @@ function newMap(play){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const wall=!x||!y||x===W-1||y===H-1||(x%2===0&&y%2===0);
     const safe=SPAWN.some(([a,b])=>Math.abs(a-x)+Math.abs(b-y)<3);
-    grid.push(wall?1:!safe&&Math.random()<.7?2:0);
+    if(play)grid.push(wall?1:!safe&&Math.random()<.7?2:0);
+    else grid.push(!x||!y||x===W-1||y===H-1?1:x===6&&y===5?5:0);
   }
-  S={grid,bombs:[],flames:[],play,text:play?'':'En attente du maître de session',n:players.length};
-  players.forEach(p=>{const [x,y]=SPAWN[p.id];Object.assign(p,{x,y,tx:x,ty:y,alive:play,dir:p.dir,max:1,range:1,wantBomb:false})});
+  S={grid,bombs:[],flames:[],play,text:'',n:players.length};
+  players.forEach(p=>{const [x,y]=SPAWN[p.id];Object.assign(p,{x,y,tx:x,ty:y,alive:true,dir:p.dir,max:1,range:1,wantBomb:false})});
 }
 const cell=(x,y)=>S.grid[y*W+x];
 const bombAt=(x,y)=>S.bombs.find(b=>b.x===x&&b.y===y);
@@ -76,7 +77,7 @@ function explode(b){
 }
 function tick(){
   const dt=1/30;
-  if(S.play){
+  {
     for(const p of players){
       if(!p.alive)continue;
       if(p.x===p.tx&&p.y===p.ty&&p.dir){
@@ -88,9 +89,11 @@ function tick(){
       const x=Math.round(p.x),y=Math.round(p.y),c=cell(x,y);
       if(c===3){p.max++;S.grid[y*W+x]=0}
       if(c===4){p.range++;S.grid[y*W+x]=0}
-      if(p.wantBomb&&!bombAt(x,y)&&S.bombs.filter(b=>b.owner===p.id).length<p.max)S.bombs.push({x,y,t:2.5,range:p.range,owner:p.id});
+      if(S.play&&p.wantBomb&&!bombAt(x,y)&&S.bombs.filter(b=>b.owner===p.id).length<p.max)S.bombs.push({x,y,t:2.5,range:p.range,owner:p.id});
       p.wantBomb=false;
     }
+  }
+  if(S.play){
     S.bombs.forEach(b=>b.t-=dt);
     let b;while((b=S.bombs.find(o=>o.t<=0)))explode(b);
     S.flames=S.flames.filter(f=>(f.t-=dt)>0);
@@ -99,7 +102,7 @@ function tick(){
     if(alive.length<=(S.n>1?1:0)){
       S.play=false;S.text=alive[0]?alive[0].name+' gagne !':'Égalité !';
       if(alive[0])alive[0].wins++;
-      $('start').hidden=false;lobby();
+      lobby();setTimeout(()=>{newMap(false);$('start').hidden=false},3000);
     }
   }
   const state={...S,p:players.map(({id,name,x,y,alive,hero})=>({id,name,x,y,alive,hero}))};
@@ -127,11 +130,11 @@ function join(){
   peer.on('error',e=>msg(e.type==='peer-unavailable'?'Aucune salle avec ce code.':'Erreur réseau : '+e.type));
 }
 
-let fini=false;
+let fini=false, devant=false;
 function fin(texte){
   if(fini)return;fini=true;
   $('fin-texte').textContent=texte;$('fin').hidden=false;
-  for(const i of ['menu','room','heros','players','game','pad','msg'])$(i).hidden=true;
+  for(const i of ['menu','room','vestiaire','habits','players','game','pad','msg'])$(i).hidden=true;
   peer.destroy();
 }
 setInterval(()=>{if(!host&&vu&&Date.now()-vu>6000)fin('Le maître de jeu a quitté la partie.')},1000);
@@ -166,7 +169,11 @@ function box(x,y,w,h,fill,r=6){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=
 function label(t,x,y,size){g.font=size+'px Titre,system-ui';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#1b1230';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y)}
 function draw(s){
   if(fini)return;
-  $('heros').hidden=s.play;
+  $('habits').hidden=s.play;
+  if(s.play)$('vestiaire').hidden=true;
+  const moi=s.p.find(p=>p.id===myId), ici=!s.play&&!!moi&&Math.round(moi.x)===6&&Math.round(moi.y)===5;
+  if(ici&&!devant)$('vestiaire').hidden=false;
+  devant=ici;
   const now=Date.now()/1000;
   g.textAlign='center';g.textBaseline='middle';
   s.grid.forEach((c,i)=>{
@@ -174,7 +181,8 @@ function draw(s){
     g.fillStyle=(cx+cy)%2?'#8fd45a':'#9ee065';g.fillRect(x,y,T,T);
     if(c===1){box(x+1,y+1,T-2,T-2,'#6c6f93');box(x+4,y+4,T-8,T-13,'#9a9ec4',4)}
     if(c===2){box(x+2,y+2,T-4,T-4,'#d9903f');g.beginPath();g.moveTo(x+7,y+7);g.lineTo(x+33,y+33);g.moveTo(x+33,y+7);g.lineTo(x+7,y+33);g.lineWidth=4;g.strokeStyle='#9a5a24';g.stroke()}
-    if(c>2){box(x+5,y+5,T-10,T-10,'#ffd23f',10);img(c===3?'bomb':'fire',x+20,y+20,30)}
+    if(c===5){box(x+2,y+2,T-4,T-4,'#4dc3ff',10);g.font='24px system-ui';g.fillText('👕',x+20,y+22)}
+    if(c===3||c===4){box(x+5,y+5,T-10,T-10,'#ffd23f',10);img(c===3?'bomb':'fire',x+20,y+20,30)}
   });
   s.bombs.forEach(b=>img('bomb',b.x*T+20,b.y*T+20,38+Math.sin(now*12)*4));
   s.flames.forEach(f=>{box(f.x*T+4,f.y*T+4,T-8,T-8,'#ffb02e',14);img('boom',f.x*T+20,f.y*T+20,44)});
@@ -185,6 +193,7 @@ function draw(s){
     img(HEROS[p.hero],x,y-3+Math.sin(now*8+p.id)*1.5,46);
     label(p.name,x,y<50?y+27:y-28,13);
   }
+  if(!s.play&&!s.text){label('SALLE '+code,260,T*H-62,30);label('Va sur 👕 pour changer de perso',260,T*H-24,15)}
   if(s.text){box(20,185,480,70,'#5b3fa0',16);label(s.text,260,222,26)}
 }
 
@@ -220,9 +229,11 @@ $('heros').replaceChildren(...HEROS.map((h,i)=>{
   const b=document.createElement('button'),av=new Image();
   b.className='hero';b.title=NOMS[i];av.src='assets/'+h+'.svg';av.alt=NOMS[i];
   b.onclick=()=>{
-    hero=i;save('hero',i);
+    $('vestiaire').hidden=true;b.blur();hero=i;save('hero',i);
     if(host)skin(players[0],i);else if(hostConn&&hostConn.open)hostConn.send({t:'skin',hero:i});
   };
   return b;
 }));
 $('pseudo').value=load('pseudo')||'';
+$('habits').onclick=()=>{$('vestiaire').hidden=!$('vestiaire').hidden;$('habits').blur()};
+$('fermer').onclick=()=>$('vestiaire').hidden=true;
