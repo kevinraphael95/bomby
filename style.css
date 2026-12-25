@@ -1,0 +1,34 @@
+@font-face{font-family:Titre;src:url(assets/titre.woff2)}
+:root{--encre:#1b1230;--or:#ffd23f}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px system-ui,sans-serif;color:#fff;text-align:center;padding:1rem;min-height:100vh;background:#5b3fa0 radial-gradient(#fff2 2px,transparent 3px) 0 0/28px 28px}
+main{max-width:640px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:1rem}
+h1{font:400 clamp(2.2rem,9vw,3.8rem)/1.1 Titre,system-ui;color:var(--or);-webkit-text-stroke:8px var(--encre);paint-order:stroke fill;transform:rotate(-2deg)}
+.salon h1{font-size:2rem}
+.panneau{width:min(100%,26rem);display:flex;flex-direction:column;gap:.7rem;background:#fff;color:var(--encre);padding:1.2rem;border:4px solid var(--encre);border-radius:1.2rem;box-shadow:0 8px 0 var(--encre)}
+.panneau p,label{font-weight:700}
+input,button{font:inherit;padding:.6rem .9rem;border:3px solid var(--encre);border-radius:.7rem;text-align:center;min-width:0}
+button{font-family:Titre,system-ui;background:var(--or);color:var(--encre);box-shadow:0 4px 0 var(--encre);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--encre)}
+button:disabled{opacity:.6}
+:focus-visible{outline:4px solid #4dc3ff;outline-offset:2px}
+.gros{font-size:1.4rem;padding:.8rem 1.6rem}
+.ligne{display:flex;gap:.6rem;justify-content:center;align-items:center}
+#code{flex:1;text-transform:uppercase;letter-spacing:.2em}
+#heros{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.hero{background:#eee9fb;padding:.2rem}
+.hero img{width:100%;display:block}
+.hero[aria-pressed=true]{background:var(--or);transform:translateY(-3px) scale(1.06)}
+#code-salle{font:400 2rem Titre,system-ui;letter-spacing:.2em;background:var(--encre);padding:.3rem .8rem;border-radius:.7rem}
+ul{list-style:none;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+li{display:flex;align-items:center;gap:.4rem;background:#fff;color:var(--encre);font-weight:700;padding:.3rem .7rem;border:3px solid;border-bottom-width:7px;border-radius:.8rem}
+li img{width:2.4rem}
+li button{padding:0 .4rem}
+#msg{font-weight:700;text-shadow:0 2px var(--encre)}
+canvas{width:100%;max-width:min(640px,88vh);border:5px solid var(--encre);border-radius:.8rem;box-shadow:0 8px 0 var(--encre);touch-action:none}
+#pad{display:none;gap:.4rem}
+#pad button{width:3.6rem;height:3.6rem;touch-action:none;user-select:none}
+@media (pointer:coarse){#pad{display:flex}}
+footer{font-size:.75rem;opacity:.85}
+footer a{color:#fff}
