@@ -6,7 +6,8 @@ const NOMS=['Renard','Grenouille','Panda','Pieuvre','Chat','Chien','Koala','Tigr
 const load=k=>{try{return localStorage.getItem('boum_'+k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem('boum_'+k,v)}catch{}};
 let hero=Number(load('hero'))||0;if(!HEROS[hero])hero=0;
-const libre=pref=>HEROS[pref]&&!players.some(q=>q.hero===pref)?pref:HEROS.findIndex((_,i)=>!players.some(q=>q.hero===i));
+const libre=()=>{const l=HEROS.map((_,i)=>i).filter(i=>!players.some(q=>q.hero===i));return l[Math.random()*l.length|0]};
+const pris=n=>players.some(q=>q.name.toLowerCase()===n.toLowerCase());
 let liste=[], vu=0;
 const msg=t=>$('msg').textContent=t;
 const name=()=>$('pseudo').value.trim().slice(0,12)||'Anonyme';
@@ -22,14 +23,16 @@ function create(){
   code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
   msg('Création de la salle…');
   peer=new Peer(PREFIX+code);
-  peer.on('open',()=>{host=true;players=[newPlayer(0,name(),null,hero)];enter();$('start').hidden=false;msg('Salle '+code+' : envoie le code à tes potes.');newMap(false);lobby();setInterval(tick,1000/30)});
+  peer.on('open',()=>{host=true;players=[newPlayer(0,name(),null,Math.random()*HEROS.length|0)];enter();$('start').hidden=false;msg('Salle '+code+' : envoie le code à tes potes.');newMap(false);lobby();setInterval(tick,1000/30)});
   peer.on('connection',c=>{
     let p;
     c.on('data',d=>{
       if(!p&&d.t==='hello'){
         const id=[1,2,3].find(i=>!players.some(q=>q.id===i));
         if(id===undefined){c.send({t:'bye',why:'Salle pleine.'});return}
-        p=newPlayer(id,String(d.name).slice(0,12),c,libre(d.hero));players.push(p);if(!S.play){const [x,y]=SPAWN[id];Object.assign(p,{x,y,tx:x,ty:y,alive:true})}c.send({t:'welcome',id});lobby();
+        const pseudo=String(d.name).trim().slice(0,12)||'Anonyme';
+        if(pris(pseudo)){c.send({t:'refus',why:'Le pseudo « '+pseudo+' » est déjà pris, choisis-en un autre.'});return}
+        p=newPlayer(id,pseudo,c,libre());players.push(p);if(!S.play){const [x,y]=SPAWN[id];Object.assign(p,{x,y,tx:x,ty:y,alive:true})}c.send({t:'welcome',id});lobby();
       }else if(p&&d.t==='skin'){skin(p,d.hero);
       }else if(p&&d.t==='input'){
         if(DIRS[d.dir])p.dir=d.dir;
@@ -124,6 +127,7 @@ function join(){
       if(d.t==='lobby')showPlayers(d.list);
       if(d.t==='state'){vu=Date.now();draw(d.state)}
       if(d.t==='bye')fin(d.why);
+      if(d.t==='refus'){msg(d.why);hostConn.off('close');hostConn.close();$('pseudo').focus()}
     });
     hostConn.on('close',()=>fin('Le maître de jeu a quitté la partie.'));
   });
