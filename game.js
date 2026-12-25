@@ -238,3 +238,34 @@ $('heros').replaceChildren(...HEROS.map((h,i)=>{
 $('pseudo').value=load('pseudo')||'';
 $('habits').onclick=()=>{$('vestiaire').hidden=!$('vestiaire').hidden;$('habits').blur()};
 $('fermer').onclick=()=>$('vestiaire').hidden=true;
+
+/* ---------- NAVIGATION AU CLAVIER ---------- */
+addEventListener('keydown',e=>{
+  const vest=!$('vestiaire').hidden, menu=!$('menu').hidden;
+  if(!vest&&!menu)return;
+  const el=document.activeElement, champ=el.tagName==='INPUT';
+  if(e.code==='Escape'&&vest){$('vestiaire').hidden=true;el.blur();return}
+  if(e.code==='Enter'&&champ){e.preventDefault();$(el.id==='code'?'join':'create').click();return}
+  if(e.code==='Enter'||(e.code==='Space'&&!champ)){e.stopImmediatePropagation();return}
+  // dans un champ de texte, seules les flèches haut et bas naviguent
+  const d=champ?{ArrowUp:1,ArrowDown:2}[e.code]:KEYS[e.code];
+  if(!d)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.repeat)return;
+  const items=[...$(vest?'vestiaire':'menu').querySelectorAll('input,button')].filter(x=>!x.disabled);
+  const i=items.indexOf(el);
+  if(i<0)return items[0].focus();
+  let cible;
+  if(vest&&(d===1||d===2)){
+    // on va vers le bouton le plus proche dans la rangée au-dessus ou en dessous
+    const r=el.getBoundingClientRect(), sens=d===2?1:-1;
+    const ecart=x=>{const q=x.getBoundingClientRect();return{x,dy:(q.top-r.top)*sens,dx:Math.abs(q.left+q.width/2-r.left-r.width/2)}};
+    cible=items.map(ecart).filter(o=>o.dy>r.height/2).sort((a,b)=>a.dy-b.dy||a.dx-b.dx)[0]?.x;
+  }else cible=items[(i+(d===2||d===4?1:-1)+items.length)%items.length];
+  cible?.focus();
+},true);
+new MutationObserver(()=>{
+  if($('vestiaire').hidden)return;
+  held=[];input();
+  ($('heros').querySelector('[aria-pressed=true]')||$('fermer')).focus();
+}).observe($('vestiaire'),{attributes:true,attributeFilter:['hidden']});
