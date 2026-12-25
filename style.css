@@ -78,3 +78,8 @@ body:has(#fin:not([hidden])) #side{display:none}
   .titre{display:none}
   .salon canvas{max-width:calc((100dvh - 7rem)*1.18)}
 }
+
+/* Choix de la carte : visible pour l'hôte dans le salon */
+.choix{display:none;align-items:center;gap:.6rem}
+#side:has(#start:not([hidden])) .choix{display:flex}
+select{flex:1;font:inherit;padding:.4rem;border:.1875rem solid var(--encre);border-radius:.7rem}
