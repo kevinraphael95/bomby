@@ -7,16 +7,10 @@
   const touche=(type,code)=>(document.activeElement||document.body).dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
   const visible=id=>!$(id).hidden;
 
-  // cadre bien visible sur l'élément sélectionné tant qu'on joue à la manette
-  const style=document.createElement('style');
-  style.textContent='.manette input:focus,.manette button:focus{outline:.3rem solid #4dc3ff;outline-offset:3px}'
-    +'#manette{position:fixed;left:.5rem;bottom:.5rem;z-index:10;font-size:.8rem;padding:.3rem .6rem}';
-  document.head.append(style);
   addEventListener('pointerdown',()=>document.body.classList.remove('manette'));
 
   // bouton activer / désactiver
-  const bouton=document.createElement('button');
-  bouton.id='manette';bouton.type='button';
+  const bouton=$('manette');
   const afficher=()=>{bouton.textContent='🎮 Manette : '+(actif?'oui':'non');bouton.setAttribute('aria-pressed',actif)};
   bouton.onclick=()=>{
     actif=!actif;save('manette',actif?'1':'0');afficher();bouton.blur();
@@ -27,7 +21,6 @@
     }
   };
   afficher();
-  document.body.append(bouton);
 
   function valider(){
     if(visible('fin'))return $('retour').click();
