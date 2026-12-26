@@ -85,5 +85,5 @@ body:has(#fin:not([hidden])) #side{display:none}
 select{flex:1;font:inherit;padding:.4rem;border:.1875rem solid var(--encre);border-radius:.7rem}
 
 /* Manette */
-#manette{position:fixed;left:.5rem;bottom:.5rem;z-index:10;font-size:.8rem;padding:.3rem .6rem}
+#reglages{display:flex;flex-direction:column;gap:.5rem;padding-top:.7rem;border-top:.1875rem dashed #6b5a99}
 .manette input:focus,.manette button:focus{outline:.3rem solid #4dc3ff;outline-offset:3px}
