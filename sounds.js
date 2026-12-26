@@ -51,10 +51,9 @@
     dessiner(s);
   };
 
-  // bouton pour couper le son
-  const bouton=document.createElement('button');
-  const afficher=()=>{bouton.textContent=muet?'🔇':'🔊';bouton.title=muet?'Activer le son':'Couper le son'};
-  bouton.style.cssText='position:fixed;right:.6rem;bottom:.6rem;z-index:5;padding:.4rem .6rem';
+  // bouton pour couper le son (placé dans index.html, sous Paramètres)
+  const bouton=$('son');
+  const afficher=()=>{bouton.textContent=muet?'🔇 Son : non':'🔊 Son : oui';bouton.setAttribute('aria-pressed',!muet)};
   bouton.onclick=()=>{muet=!muet;try{localStorage.setItem('boum_muet',muet?'1':'0')}catch{}afficher();bouton.blur()};
-  afficher();document.body.append(bouton);
+  afficher();
 })();
